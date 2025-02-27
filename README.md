@@ -1,4 +1,4 @@
-# Linguist
+# API-gateway
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://185.119.59.94/al_svatov/linguist.git
+git remote add origin https://185.119.59.94/al_svatov/api-gateway.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://185.119.59.94/al_svatov/linguist/-/settings/integrations)
+- [ ] [Set up project integrations](https://185.119.59.94/al_svatov/api-gateway/-/settings/integrations)
 
 ## Collaborate with your team
 
