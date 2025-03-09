@@ -26,7 +26,7 @@ async def login(username: str, password: str):
 
 
 @router_auth.post('/logout')
-async def login(username: str, password: str):
+async def logout(username: str, password: str):
     with open(USERS_PATH, 'r') as fr:
         users = json.load(fr)
     current_user = users.get(username, {})

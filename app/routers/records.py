@@ -5,15 +5,15 @@ from fastapi import APIRouter, UploadFile
 
 from app.core import STORAGE_PATH
 
-router_storages = APIRouter(
-    prefix='/storages',
-    tags=['storages']
+router_records = APIRouter(
+    prefix='/records',
+    tags=['records']
 )
 
 JOURNAL_PATH = f'{STORAGE_PATH}/journal.json'
 
 
-@router_storages.get('/{username}/records')
+@router_records.get('/{username}')
 async def show_records(username: str):
     with open(JOURNAL_PATH, 'r') as f:
         journal = json.load(f)
@@ -21,7 +21,7 @@ async def show_records(username: str):
     return {'msg': 'success', 'content': user_records}
 
 
-@router_storages.post('/{username}/records/upload')
+@router_records.post('/{username}/upload')
 async def upload_record(username: str, record: UploadFile):
     # save file
     try:
