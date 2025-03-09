@@ -1,10 +1,12 @@
 import uvicorn
 from fastapi import FastAPI
 
-from routers import router_storages
+from routers import api
 
 app = FastAPI()
-app.include_router(router_storages)
+
+for router in api:
+    app.include_router(router)
 
 if __name__ == '__main__':
     uvicorn.run(
