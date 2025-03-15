@@ -4,6 +4,8 @@ import os
 from fastapi import APIRouter, UploadFile
 
 from app.core import STORAGE_PATH
+from app.domain import TaskManager, TaskFactory
+from app.routers.schemas import HandleRecordRequest
 
 router_records = APIRouter(
     prefix='/records',
@@ -42,3 +44,12 @@ async def upload_record(username: str, record: UploadFile):
     with open(JOURNAL_PATH, 'w') as fw:
         json.dump(journal, fw, ensure_ascii=False, indent=4)
     return {'msg': 'success', 'content': f'{record.filename} uploaded'}
+
+
+@router_records.post('/{username}/{record_uuid}/handle')
+async def handle_record(username: str, record_uuid: str, handle_params: HandleRecordRequest):
+    async with TaskManager() as tm:
+        for task_ in handle_params.tasks:
+            task = TaskFactory.get(task_.name)(**task_.values)
+            await tm.add_tasks_to_queue(task)
+    return {'msg': 'success', 'content': 'all the tasks successfully queued'}
