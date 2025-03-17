@@ -46,10 +46,10 @@ async def upload_record(username: str, record: UploadFile):
     return {'msg': 'success', 'content': f'{record.filename} uploaded'}
 
 
-@router_records.post('/{username}/{record_uuid}/handle')
-async def handle_record(username: str, record_uuid: str, handle_params: HandleRecordRequest):
+@router_records.post('/{record_uuid}/handle')
+async def handle_record(record_uuid: str, handle_params: HandleRecordRequest):
     async with TaskManager() as tm:
-        for task_ in handle_params.tasks:
-            task = TaskFactory.get(task_.name)(**task_.values)
-            await tm.add_tasks_to_queue(task)
+        for task in handle_params.tasks:
+            task_ = TaskFactory.get(task.name.value)(record_uuid=record_uuid, **task.values)
+            await tm.add_tasks_to_queue(task_)
     return {'msg': 'success', 'content': 'all the tasks successfully queued'}
