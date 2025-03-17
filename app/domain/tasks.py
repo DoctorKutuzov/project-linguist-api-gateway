@@ -35,9 +35,13 @@ class TaskFactory:
     }
 
     @staticmethod
-    def get(task_name: str):
+    def get(task_name: str) -> type(QueueTask):
         task_: QueueTask | None = TaskFactory.tasks.get(task_name)
         if isinstance(task_, type(QueueTask)):
             return task_
 
         raise NameError
+
+    @staticmethod
+    def get_tasks() -> list[str]:
+        return list(TaskFactory.tasks.keys())
