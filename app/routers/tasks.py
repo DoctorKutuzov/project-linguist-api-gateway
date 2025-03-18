@@ -1,4 +1,7 @@
-from fastapi import APIRouter
+import os
+
+from fastapi import APIRouter, WebSocket
+from fastapi.responses import HTMLResponse
 from app.domain import TaskManager, TaskFactory
 from app.routers.schemas.tasks import UnproductiveTaskParamsEnum
 
@@ -14,3 +17,17 @@ async def handle_task(record_uuid: str, task: UnproductiveTaskParamsEnum, values
     async with TaskManager() as tm:
         await tm.add_tasks_to_queue(task_)
     return {'msg': 'success', 'content': f'the {task.value} successfully queued'}
+
+
+@router_tasks.get('/monitor')
+async def show_monitor():
+    with open(os.path.join('app', 'core', 'monitor.html'), 'r') as html:
+        return HTMLResponse(html.read())
+
+
+@router_tasks.websocket('/ws')
+async def track_tasks(websocket: WebSocket):
+    await websocket.accept()
+    async with TaskManager() as tm:
+        async for success_task in tm.track_tasks():
+            await websocket.send_text(f'{success_task}')

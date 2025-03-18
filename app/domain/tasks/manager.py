@@ -1,4 +1,9 @@
-class TaskManager:
+import asyncio
+
+from app.core.singlton import Singleton
+
+
+class TaskManager(metaclass=Singleton):
     def __init__(self):
         # TODO: need to replace list to RabbitMQ
         self.__queue = []
@@ -13,7 +18,8 @@ class TaskManager:
         self.__queue.append(task)
 
     async def track_tasks(self):
-        # TODO: need to make logic
-        pass
-        # async for task in self.__queue.items():
-        #     return task
+        while True:
+            await asyncio.sleep(5)
+            if self.__queue:
+                self.__queue, success_task = self.__queue[:-1], self.__queue[-1]
+                yield success_task
