@@ -1,7 +1,6 @@
 from abc import ABC
 
 
-# TODO: maybe need tasks-logic
 class QueueTask(ABC):
     is_productive = None
 

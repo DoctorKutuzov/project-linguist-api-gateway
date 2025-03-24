@@ -1,7 +1,11 @@
-from app.domain.tasks.manager import TaskManager
-from app.domain.tasks.factory import TaskFactory
+from app.domain.tasks.factory import TaskFactory, TaskManagerFactory
+from app.domain.keeper import AbstractKeeper, KeeperFactory
+from app.domain.tasks.manager import AbstractTaskManager
 
 __all__ = [
-    TaskManager,
+    AbstractKeeper,
+    AbstractTaskManager,
+    KeeperFactory,
+    TaskManagerFactory,
     TaskFactory,
 ]

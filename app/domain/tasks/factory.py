@@ -1,3 +1,4 @@
+from app.domain.tasks.manager import LocalTaskManager
 from app.domain.tasks.productive import ProductiveTask
 from app.domain.tasks.unproductive import UnproductiveTask
 from pydantic.alias_generators import to_snake
@@ -33,3 +34,14 @@ class TaskFactory:
                 return list(TaskFactory.unproductive_tasks.keys())
             case _:
                 return list(TaskFactory.tasks.keys())
+
+
+class TaskManagerFactory:
+    def __init__(self, task_manager_type: str):
+        self.types = {
+            'local': LocalTaskManager,
+        }
+        self.task_manager = self.types[task_manager_type]
+
+    def __call__(self):
+        return self.task_manager()

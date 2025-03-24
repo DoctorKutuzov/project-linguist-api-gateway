@@ -1,8 +1,15 @@
 import os
 
 from fastapi import APIRouter, WebSocket
+from fastapi.params import Depends
 from fastapi.responses import HTMLResponse
-from app.domain import TaskManager, TaskFactory
+
+from app.core import DEBUG
+from app.domain import (
+    TaskManagerFactory,
+    TaskFactory,
+    AbstractTaskManager,
+)
 from app.routers.schemas.tasks import UnproductiveTaskParamsEnum
 
 router_tasks = APIRouter(
@@ -12,9 +19,14 @@ router_tasks = APIRouter(
 
 
 @router_tasks.post('/{record_uuid}/{task}')
-async def handle_task(record_uuid: str, task: UnproductiveTaskParamsEnum, values: dict[str, dict]):
+async def handle_task(record_uuid: str,
+                      task: UnproductiveTaskParamsEnum,
+                      values: dict[str, dict],
+                      task_manager: AbstractTaskManager = Depends(
+                          TaskManagerFactory('local' if DEBUG else 'rabbitmq')
+                      )):
     task_ = TaskFactory.get(task.value)(record_uuid=record_uuid, **values)
-    async with TaskManager() as tm:
+    async with task_manager as tm:
         await tm.add_tasks_to_queue(task_)
     return {'msg': 'success', 'content': f'the {task.value} successfully queued'}
 
@@ -26,8 +38,11 @@ async def show_monitor():
 
 
 @router_tasks.websocket('/ws')
-async def track_tasks(websocket: WebSocket):
+async def track_tasks(websocket: WebSocket,
+                      task_manager: AbstractTaskManager = Depends(
+                          TaskManagerFactory('local' if DEBUG else 'rabbitmq')
+                      )):
     await websocket.accept()
-    async with TaskManager() as tm:
+    async with task_manager as tm:
         async for success_task in tm.track_tasks():
             await websocket.send_text(f'{success_task}')
