@@ -6,19 +6,21 @@ from app.domain.audio_file import AudioFile
 from app.dependencies import get_broker, get_storage
 from app.utils.abstract_broker import AbstractBroker
 from app.utils.abstract_storage import AbstractStorage
-from app.auth import verify_token, get_settings, Settings
+from app.auth import verify_token
+from app.config import get_settings, Settings
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 router = APIRouter()
 security = HTTPBearer()
 
+
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
 async def upload_file(
-    file: UploadFile = File(...),
-    credentials: HTTPAuthorizationCredentials = Depends(security),
-    broker: AbstractBroker = Depends(get_broker),
-    storage: AbstractStorage = Depends(get_storage),
-    settings: Settings = Depends(get_settings)
+        file: UploadFile = File(...),
+        credentials: HTTPAuthorizationCredentials = Depends(security),
+        broker: AbstractBroker = Depends(get_broker),
+        storage: AbstractStorage = Depends(get_storage),
+        settings: Settings = Depends(get_settings)
 ):
     """
     Загрузка аудиофайла. Требуется JWT-токен.
@@ -31,12 +33,13 @@ async def upload_file(
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
+
 @router.get("/{file_id}/download")
 async def download_result(
-    file_id: str,
-    # В реальном приложении потребуется проверить права доступа
-    broker: AbstractBroker = Depends(get_broker),
-    storage: AbstractStorage = Depends(get_storage)
+        file_id: str,
+        # В реальном приложении потребуется проверить права доступа
+        broker: AbstractBroker = Depends(get_broker),
+        storage: AbstractStorage = Depends(get_storage)
 ):
     """
     Получение PDF-результата обработки по идентификатору файла.
