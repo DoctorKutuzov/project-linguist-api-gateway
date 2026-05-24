@@ -26,7 +26,7 @@ def get_broker(settings: Settings = Depends(get_settings)) -> AbstractBroker:
 def get_storage(settings: Settings = Depends(get_settings)) -> AbstractStorage:
     global _storage
     if _storage is None:
-        if settings.DEBUG:
+        if settings.DEBUG: # for test in docker set False in this row
             _storage = DebugStorage()
         else:
             _storage = RealStorage(settings)

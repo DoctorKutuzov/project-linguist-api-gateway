@@ -2,6 +2,8 @@
 Эндпоинты для работы с аудиофайлами.
 """
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, status
+from starlette.responses import Response
+
 from app.domain.audio_file import AudioFile
 from app.dependencies import get_broker, get_storage
 from app.utils.abstract_broker import AbstractBroker
